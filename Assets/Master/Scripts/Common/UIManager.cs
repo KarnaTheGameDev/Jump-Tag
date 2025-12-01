@@ -9,6 +9,7 @@ public class UIManager : MonoBehaviour
 
     [Header("Start Panel")]
     [SerializeField] private GameObject startPanel;
+    [SerializeField] private TMP_InputField nameText;
     [SerializeField] private Button startButton;
     [SerializeField] private Button exitButton;
 
@@ -47,6 +48,7 @@ public class UIManager : MonoBehaviour
     {
         ChangeGameState(GameState.Menu);
 
+        // Initialize start button interactable based on name field
         startButton.onClick.AddListener(OnStartGame);
         retryButton.onClick.AddListener(OnRetryGame);
         exitButton.onClick.AddListener(OnExitGame);
@@ -54,6 +56,13 @@ public class UIManager : MonoBehaviour
         pauseButton.onClick.AddListener(OnPauseGame);
         resumeButton.onClick.AddListener(OnResumeGame);
         mainMenu2Button.onClick.AddListener(OnMainMenu);
+
+        // Wire up name input validation so the Start button is only enabled when a name is entered
+        if (nameText != null)
+        {
+            nameText.onValueChanged.AddListener(UpdateStartButtonState);
+            startButton.interactable = !string.IsNullOrWhiteSpace(nameText.text);
+        }
     }
 
     private void Update()
@@ -64,6 +73,14 @@ public class UIManager : MonoBehaviour
 
     private void OnStartGame()
     {
+        if (nameText == null || string.IsNullOrWhiteSpace(nameText.text))
+        {
+            Debug.LogWarning("Please enter a name before starting the game.");
+            if (nameText != null)
+                nameText.ActivateInputField();
+            return;
+        }
+
         GameManager.Instance.StartGame();
         ChangeGameState(GameState.Game);
     }
@@ -129,11 +146,19 @@ public class UIManager : MonoBehaviour
     private void OnDisable()
     {
         startButton.onClick.RemoveListener(OnStartGame);
+        if (nameText != null)
+            nameText.onValueChanged.RemoveListener(UpdateStartButtonState);
         retryButton.onClick.RemoveListener(OnRetryGame);
         exitButton.onClick.RemoveListener(OnExitGame);
         mainMenuButton.onClick.RemoveListener(OnMainMenu);
         pauseButton.onClick.RemoveListener(OnPauseGame);
         resumeButton.onClick.RemoveListener(OnResumeGame);
         mainMenu2Button.onClick.RemoveListener(OnMainMenu);
+    }
+
+    private void UpdateStartButtonState(string newText)
+    {
+        if (startButton != null)
+            startButton.interactable = !string.IsNullOrWhiteSpace(newText);
     }
 }
