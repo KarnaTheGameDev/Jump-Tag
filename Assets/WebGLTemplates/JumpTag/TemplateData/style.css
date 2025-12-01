@@ -12,7 +12,7 @@ body {
 	width: 100%;
 	height: 100%;
 	box-sizing: border-box;
-	background: {{{ BACKGROUND_COLOR }}}
+	background: {{{ BACKGROUND_COLOR }}};
 }
 
 #unity-loading-bar {
@@ -20,32 +20,120 @@ body {
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
-	display: none
+	display: block;
+	z-index: 9999;
 }
 
-#photon-logo {
-	width: 281px;
-	height: 77px;
-	margin-bottom: 20px;
-	background: url('logo-photon.svg') no-repeat center
+.loader-stage {
+	width: 420px;
+	max-width: 92vw;
+	text-align: center;
+	color: #fff;
 }
 
-#unity-progress-bar-empty {
-	width: 270px;
-	height: 16px;
+.game-title {
+	font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+	font-size: 36px;
+	margin: 0 0 12px 0;
+	letter-spacing: 6px;
+	color: #ffd84d;
+	text-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+
+.loader-scene {
+	position: relative;
+	height: 150px;
+	margin-bottom: 14px;
+}
+
+.platforms {
 	position: absolute;
-	margin-top: 10px;
-	margin-left: 10px;
-	background: url('progress-bar-empty.png') no-repeat center
+	left: 50%;
+	bottom: 8px;
+	transform: translateX(-50%);
+	display: flex;
+	gap: 16px;
+	align-items: flex-end;
+	justify-content: center;
 }
 
-#unity-progress-bar-full {
+.platform {
+	background: #2b2b2b;
+	border-radius: 10px;
+	box-shadow: inset 0 -6px 0 rgba(0,0,0,0.25);
+	border: 10px solid #ffd54f;
+}
+
+.platform.small { width: 56px; height: 34px; transform: translateY(6px); }
+.platform.medium { width: 92px; height: 46px; transform: translateY(2px); }
+.platform.large { width: 140px; height: 80px; transform: translateY(-6px); }
+
+.player {
+	width: 64px;
+	height: 64px;
+	background: #7c4dff;
+	border-radius: 12px;
+	border: 8px solid #ffffff;
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	bottom: 64px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 14px 30px rgba(0,0,0,0.5);
+	animation: player-bounce 1s ease-in-out infinite;
+}
+
+.player .face {
+	width: 36px;
+	height: 36px;
+	background: #ffcf6b;
+	border-radius: 6px;
+	position: relative;
+	box-shadow: inset 0 -4px rgba(0,0,0,0.06);
+}
+
+.player .face::before,
+.player .face::after {
+	content: '';
+	position: absolute;
+	background: #2f2f2f;
+}
+.player .face::before { width:6px; height:6px; left:9px; top:10px; border-radius:2px; }
+.player .face::after { width:6px; height:6px; right:9px; top:10px; border-radius:2px; }
+.player .face::marker { }
+
+@keyframes player-bounce {
+	0% { transform: translateX(-50%) translateY(0); }
+	50% { transform: translateX(-50%) translateY(-46px); }
+	100% { transform: translateX(-50%) translateY(0); }
+}
+
+#unity-progress-bar-empty, .progress-empty {
+	width: 320px;
+	height: 18px;
+	margin: 6px auto 0 auto;
+	background: rgba(255,255,255,0.08);
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: inset 0 2px 0 rgba(0,0,0,0.25);
+}
+
+#unity-progress-bar-full, .progress-full {
 	width: 0px;
-	height: 12px;
-	position: absolute;
-	margin: 2px;
-	background-color: #FFFFFF;
+	height: 100%;
+	background: linear-gradient(90deg, #ffd54f 0%, #ffb74d 100%);
+	transition: width 180ms linear;
 }
+
+.loader-note {
+	margin-top: 10px;
+	font-size: 13px;
+	color: rgba(255,255,255,0.9);
+}
+
+#photon-logo { display: none; }
 
 #unity-warning {
 	position: absolute;

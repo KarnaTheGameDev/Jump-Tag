@@ -19,9 +19,12 @@ public class GameManager : MonoBehaviour
     private List<Transform> platforms;
 
     private int score = 0;
+
+    [SerializeField]
     private float gameDuration = 15f; // Game duration in seconds
     private float timeRemaining;
     private bool isGameActive = false;
+    public bool IsGameActive { get { return isGameActive; } }
 
     private void Awake()
     {

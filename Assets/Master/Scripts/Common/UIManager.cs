@@ -8,27 +8,53 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance;
 
     [Header("Start Panel")]
-    [SerializeField] private GameObject startPanel;
-    [SerializeField] private TMP_InputField nameText;
-    [SerializeField] private Button startButton;
-    [SerializeField] private Button exitButton;
+    [SerializeField]
+    private GameObject startPanel;
+
+    [SerializeField]
+    private TMP_InputField nameText;
+
+    [SerializeField]
+    private Button startButton;
+
+    [SerializeField]
+    private Button exitButton;
 
     [Header("Retry Panel")]
-    [SerializeField] private GameObject retryPanel;
-    [SerializeField] private Button retryButton;
-    [SerializeField] private Button mainMenuButton;
+    [SerializeField]
+    private GameObject retryPanel;
+
+    [SerializeField]
+    private Button retryButton;
+
+    [SerializeField]
+    private Button mainMenuButton;
 
     [Header("Play Mode Panel")]
-    [SerializeField] private GameObject playModePanel;
-    [SerializeField] private GameObject pausePanel;
-    [SerializeField] private Button pauseButton;
-    [SerializeField] private Button resumeButton;
-    [SerializeField] private Button mainMenu2Button;
+    [SerializeField]
+    private GameObject playModePanel;
+
+    [SerializeField]
+    private GameObject pausePanel;
+
+    [SerializeField]
+    private Button pauseButton;
+
+    [SerializeField]
+    private Button resumeButton;
+
+    [SerializeField]
+    private Button mainMenu2Button;
 
     [Header("Game Stats UI")]
-    [SerializeField] private TextMeshProUGUI timerText;
-    [SerializeField] private TextMeshProUGUI scoreText;
-    [SerializeField] private GameObject gameOverPanel;
+    [SerializeField]
+    private TextMeshProUGUI timerText;
+
+    [SerializeField]
+    private TextMeshProUGUI scoreText;
+
+    [SerializeField]
+    private GameObject gameOverPanel;
 
     private bool isPaused = false;
     public bool IsPaused
@@ -87,7 +113,19 @@ public class UIManager : MonoBehaviour
 
     private void OnRetryGame()
     {
-        playModePanel.SetActive(true);
+        // Restart the game and switch to play state
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.StartGame();
+        }
+
+        ChangeGameState(GameState.Game);
+        isPaused = false;
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     private void OnExitGame()
@@ -104,6 +142,9 @@ public class UIManager : MonoBehaviour
 
     private void OnPauseGame()
     {
+        if (!GameManager.Instance.IsGameActive)
+            return;
+
         isPaused = true;
         pausePanel.SetActive(true);
 
@@ -129,7 +170,8 @@ public class UIManager : MonoBehaviour
 
     public void UpdateTimer(float timeRemaining)
     {
-        if (isPaused) return;
+        if (isPaused)
+            return;
         timerText.text = "Time Remaining \n" + Mathf.CeilToInt(timeRemaining) + "s";
     }
 

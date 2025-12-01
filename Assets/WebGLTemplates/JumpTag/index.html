@@ -13,10 +13,27 @@
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
-    <div id="unity-loading-bar">
-      <div id="photon-logo"></div>
-      <div id="unity-progress-bar-empty">
-        <div id="unity-progress-bar-full"></div>
+    <div id="unity-loading-bar" class="jumptag-loader">
+      <div class="loader-stage">
+        <h1 class="game-title">JUMP TAG</h1>
+
+        <div class="loader-scene" aria-hidden="true">
+          <div class="platforms">
+            <div class="platform small"></div>
+            <div class="platform medium"></div>
+            <div class="platform large"></div>
+          </div>
+
+          <div class="player">
+            <div class="face"></div>
+          </div>
+        </div>
+
+        <div id="unity-progress-bar-empty" class="progress-empty" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+          <div id="unity-progress-bar-full" class="progress-full"></div>
+        </div>
+
+        <div class="loader-note">Loading — Hold tight, prepare to jump!</div>
       </div>
     </div>
     <div id="unity-warning"> </div>
@@ -114,11 +131,33 @@
 
       var script = document.createElement("script");
       script.src = loaderUrl;
+      // Helper to safely set progress width based on current progress-bar-empty size
+      function _setProgress(progress) {
+        var empty = document.querySelector("#unity-progress-bar-empty");
+        var full = document.querySelector("#unity-progress-bar-full");
+        if (!empty || !full) return;
+        var w = Math.max(0, empty.clientWidth);
+        full.style.width = Math.round(w * progress) + "px";
+      }
+
+      // Allow Unity builds to call this function if they want to manually hide the loader
+      function hideJumpTagLoader() {
+        var bar = document.querySelector("#unity-loading-bar");
+        if (bar) bar.style.display = "none";
+      }
+
+      // Safety timeout in case the loader never finishes
+      var _loaderTimeout = setTimeout(function() {
+        var bar = document.querySelector("#unity-loading-bar");
+        if (bar) bar.classList.add('stalled');
+      }, 60000);
+
       script.onload = () => {
         createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 266 * progress + "px";
+          _setProgress(progress);
               }).then((unityInstance) => {
-                document.querySelector("#unity-loading-bar").style.display = "none";
+                clearTimeout(_loaderTimeout);
+                hideJumpTagLoader();
 #if SHOW_DIAGNOSTICS
                 document.getElementById("diagnostics-icon").onclick = () => {
                   unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMetricsInfo);

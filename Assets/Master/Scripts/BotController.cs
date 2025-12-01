@@ -66,6 +66,27 @@ public class BotController : MonoBehaviour
         }
     }
 
+    // In case the project uses non-trigger colliders
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            GameManager.Instance.BotCaught();
+            Destroy(gameObject);
+        }
+    }
+
+    // CharacterController reports collisions via ControllerColliderHit on the player side.
+    // This handler ensures bots are removed when the player's CharacterController hits them
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (hit.gameObject.CompareTag("Player"))
+        {
+            GameManager.Instance.BotCaught();
+            Destroy(gameObject);
+        }
+    }
+
     void RunAwayFromPlayer()
     {
         Vector3 direction = transform.position - player.position;
